@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/base64"
+	"errors"
 	"io"
 	"log"
 	"net/http"
@@ -22,8 +23,8 @@ import (
 
 const (
 	defaultListenAddr   = "0.0.0.0:8080"
-	defaultTriggerCount = 5  // number of reactions
-	defaultTimeout      = 30 // in this many seconds
+	defaultTriggerCount = 5 // number of reactions
+	defaultTimeout      = "30s"
 )
 
 func main() {
@@ -39,7 +40,10 @@ func main() {
 
 	log.Printf("[DEBUG] log level=%s", filter.MinLevel)
 
-	notificationTimeoutThreshold := time.Duration(getenvIntWithDefault("FOMO_NOTIFICATION_COUNT_TIMEOUT", defaultTimeout)) * time.Second
+	notificationTimeoutThreshold, err := notificationTimeout()
+	if err != nil {
+		log.Fatalf("[ERROR] unable to parse FOMO_NOTIFICATION_COUNT_TIMEOUT: %v", err)
+	}
 
 	db, err := database.NewRedisDatabase(mustGetenvStr("REDIS_ADDR"), getenvStrWithDefault("REDIS_PASSWORD", ""), getenvIntWithDefault("REDIS_DB", 0), notificationTimeoutThreshold)
 	if err != nil {
@@ -138,6 +142,22 @@ func mustGetenvStr(key string) string {
 		log.Fatalf("[ERROR] required environment variable not found %s", key)
 	}
 	return value
+}
+
+func notificationTimeout() (time.Duration, error) {
+	value := getenvStrWithDefault("FOMO_NOTIFICATION_COUNT_TIMEOUT", defaultTimeout)
+	// Existing deployments specify the timeout in whole seconds.
+	if _, err := strconv.ParseInt(value, 10, 64); err == nil {
+		value += "s"
+	}
+	timeout, err := time.ParseDuration(value)
+	if err != nil {
+		return 0, err
+	}
+	if timeout <= 0 {
+		return 0, errors.New("timeout must be greater than zero")
+	}
+	return timeout, nil
 }
 
 func getenvIntWithDefault(key string, fallback int) int {

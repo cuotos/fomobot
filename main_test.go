@@ -3,12 +3,39 @@ package main
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/aws/aws-lambda-go/events"
 	"github.com/cuotos/fomobot/handler"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestNotificationTimeout(t *testing.T) {
+	for _, tc := range []struct {
+		value string
+		want  time.Duration
+	}{
+		{"", 30 * time.Second},
+		{"90", 90 * time.Second},
+		{"1", time.Second},
+		{"1ms", time.Millisecond},
+		{"1m30s", 90 * time.Second},
+		{"1.5s", 1500 * time.Millisecond},
+		{"250ms", 250 * time.Millisecond},
+	} {
+		t.Setenv("FOMO_NOTIFICATION_COUNT_TIMEOUT", tc.value)
+		got, err := notificationTimeout()
+		require.NoError(t, err, tc.value)
+		assert.Equal(t, tc.want, got, tc.value)
+	}
+
+	for _, value := range []string{"-1", "-1s", "0", "0s", "1.5", "30seconds", "999999999999"} {
+		t.Setenv("FOMO_NOTIFICATION_COUNT_TIMEOUT", value)
+		_, err := notificationTimeout()
+		assert.Error(t, err, value)
+	}
+}
 
 // Testing happy path only...
 func TestCorrectlyDecodesBase64Requests(t *testing.T) {
