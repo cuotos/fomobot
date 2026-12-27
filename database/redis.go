@@ -72,7 +72,7 @@ func (db *RedisDatabase) Incr(ctx context.Context, key string) (int, error) {
 	incr := pipe.Incr(ctx, key)
 	// This is will set TTL back to threshold on every reaction, its only wanted on the first one...
 	// or is this ok?? "the counter is reset on every call... if there are none for <timeout> seconds, the redis item disapears..."
-	pipe.Expire(ctx, key, db.notificationThresholdPeriod)
+	pipe.PExpire(ctx, key, db.notificationThresholdPeriod)
 
 	_, err := pipe.Exec(ctx)
 	return int(incr.Val()), err

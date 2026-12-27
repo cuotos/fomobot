@@ -20,7 +20,7 @@ deployment:
   # Reactions needed on a message before notifying. Matches the app default.
   triggerCount: 5
 
-  # Seconds the reaction count is kept before expiring. Matches the app default.
+  # Reaction count lifetime as whole seconds or a Go duration (e.g. "1m30s").
   timeout: 30
 
 # Optional HTTPRoute for the Slack events endpoint; the gateway is cluster

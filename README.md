@@ -42,7 +42,7 @@ Configured entirely through env vars. The app exits on startup if a required one
 | `REDIS_PASSWORD` | no | *(empty)* | Redis password |
 | `REDIS_DB` | no | `0` | Redis database number |
 | `FOMO_NOTIFICATION_COUNT_TRIGGER` | no | `5` | Reactions needed on a message before notifying |
-| `FOMO_NOTIFICATION_COUNT_TIMEOUT` | no | `30` | Seconds the reaction count is kept before expiring |
+| `FOMO_NOTIFICATION_COUNT_TIMEOUT` | no | `30s` | Reaction count lifetime as a Go duration (e.g. `1m30s`, `1500ms`) or whole seconds (e.g. `90`). Redis uses millisecond precision. |
 | `AUTH_TOKEN` | no | *(empty)* | Token required by the `/leave` endpoint below |
 | `LISTEN` | no | `0.0.0.0:8080` | Listen address in server mode (ignored in Lambda) |
 | `LOG_LEVEL` | no | `INFO` | Minimum level to log, in increasing order: `TRACE`, `DEBUG`, `WARN`, `INFO`, `ERROR` |
