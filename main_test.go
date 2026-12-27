@@ -18,7 +18,8 @@ func TestNotificationTimeout(t *testing.T) {
 	}{
 		{"", 30 * time.Second},
 		{"90", 90 * time.Second},
-		{"0", 0},
+		{"1", time.Second},
+		{"1ms", time.Millisecond},
 		{"1m30s", 90 * time.Second},
 		{"1.5s", 1500 * time.Millisecond},
 		{"250ms", 250 * time.Millisecond},
@@ -29,7 +30,7 @@ func TestNotificationTimeout(t *testing.T) {
 		assert.Equal(t, tc.want, got, tc.value)
 	}
 
-	for _, value := range []string{"1.5", "30seconds", "999999999999"} {
+	for _, value := range []string{"-1", "-1s", "0", "0s", "1.5", "30seconds", "999999999999"} {
 		t.Setenv("FOMO_NOTIFICATION_COUNT_TIMEOUT", value)
 		_, err := notificationTimeout()
 		assert.Error(t, err, value)

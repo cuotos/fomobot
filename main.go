@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"encoding/base64"
+	"errors"
 	"io"
 	"log"
 	"net/http"
@@ -149,7 +150,14 @@ func notificationTimeout() (time.Duration, error) {
 	if _, err := strconv.ParseInt(value, 10, 64); err == nil {
 		value += "s"
 	}
-	return time.ParseDuration(value)
+	timeout, err := time.ParseDuration(value)
+	if err != nil {
+		return 0, err
+	}
+	if timeout <= 0 {
+		return 0, errors.New("timeout must be greater than zero")
+	}
+	return timeout, nil
 }
 
 func getenvIntWithDefault(key string, fallback int) int {
